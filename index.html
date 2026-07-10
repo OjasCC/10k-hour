@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>10K Hours</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --bg:#0f0f14;
+    --card:#17171f;
+    --card2:#1e1e29;
+    --accent:#7c5cff;
+    --accent2:#00e0a4;
+    --text:#eceef2;
+    --muted:#8a8a9a;
+    --danger:#ff5c7c;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:none;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    padding:20px 16px 100px;
+    min-height:100vh;
+  }
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  header h1{
+    font-size:20px;
+    margin:0;
+    font-weight:700;
+    letter-spacing:-0.3px;
+  }
+  header .skillPicker{
+    font-size:13px;
+    color:var(--muted);
+    background:var(--card2);
+    border:none;
+    border-radius:20px;
+    padding:6px 12px;
+    max-width:150px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:16px;
+    border:1px solid rgba(255,255,255,0.04);
+  }
+  .progressWrap{
+    text-align:center;
+  }
+  .bigNum{
+    font-size:38px;
+    font-weight:800;
+    letter-spacing:-1px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .bigNum small{
+    font-size:15px;
+    font-weight:600;
+    color:var(--muted);
+    -webkit-text-fill-color:var(--muted);
+  }
+  .barOuter{
+    width:100%;
+    height:14px;
+    background:var(--card2);
+    border-radius:10px;
+    overflow:hidden;
+    margin:16px 0 8px;
+  }
+  .barInner{
+    height:100%;
+    border-radius:10px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transition:width .5s ease;
+  }
+  .barLabels{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .statsRow{
+    display:flex;
+    gap:12px;
+    margin-top:16px;
+  }
+  .statBox{
+    flex:1;
+    background:var(--card2);
+    border-radius:14px;
+    padding:12px 10px;
+    text-align:center;
+  }
+  .statBox .val{
+    font-size:20px;
+    font-weight:700;
+  }
+  .statBox .lbl{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .sectionTitle{
+    font-size:14px;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin:0 0 12px 2px;
+  }
+  .logForm{
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+  .logForm input{
+    flex:1;
+    background:var(--card2);
+    border:1px solid rgba(255,255,255,0.06);
+    color:var(--text);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:16px;
+    text-align:center;
+  }
+  .logForm button{
+    background:linear-gradient(135deg,var(--accent),#5a3fd6);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:12px 18px;
+    font-size:15px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .quickAdd{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+  }
+  .quickAdd button{
+    flex:1;
+    background:var(--card2);
+    color:var(--text);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:10px;
+    padding:8px 0;
+    font-size:13px;
+  }
+  .todayNote{
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+    margin-top:12px;
+  }
+  .todayNote.done{color:var(--accent2);font-weight:600;}
+  .streakRow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .flame{font-size:26px;}
+  .streakNum{font-size:24px;font-weight:800;}
+  .streakLbl{font-size:12px;color:var(--muted);}
+  .calendar{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+  }
+  .dayCell{
+    aspect-ratio:1;
+    border-radius:5px;
+    background:var(--card2);
+  }
+  .dayCell.l1{background:rgba(0,224,164,0.25);}
+  .dayCell.l2{background:rgba(0,224,164,0.5);}
+  .dayCell.l3{background:rgba(0,224,164,0.8);}
+  .dayCell.l4{background:#00e0a4;}
+  .dayCell.future{background:transparent;}
+  .calLegend{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:4px;
+    margin-top:10px;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .legendBox{width:10px;height:10px;border-radius:3px;}
+  .history{
+    max-height:220px;
+    overflow-y:auto;
+  }
+  .histRow{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 0;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    font-size:14px;
+  }
+  .histRow:last-child{border-bottom:none;}
+  .histRow .d{color:var(--muted);}
+  .histRow .h{font-weight:700;color:var(--accent2);}
+  .delBtn{
+    background:none;border:none;color:var(--danger);font-size:12px;padding:4px 8px;
+  }
+  .fab{
+    position:fixed;
+    bottom:20px;left:50%;
+    transform:translateX(-50%);
+    width:min(448px,calc(100% - 32px));
+    background:var(--card);
+    border-radius:20px;
+    padding:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    border:1px solid rgba(255,255,255,0.06);
+  }
+  .modalBg{
+    position:fixed;inset:0;background:rgba(0,0,0,0.6);
+    display:none;align-items:flex-end;justify-content:center;z-index:50;
+  }
+  .modalBg.show{display:flex;}
+  .modalCard{
+    background:var(--card);
+    width:100%;max-width:480px;
+    border-radius:20px 20px 0 0;
+    padding:22px 18px 30px;
+  }
+  .modalCard h3{margin:0 0 14px;font-size:17px;}
+  .modalCard input{
+    width:100%;
+    background:var(--card2);
+    border:1px solid rgba(255,255,255,0.08);
+    color:var(--text);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:16px;
+    margin-bottom:12px;
+  }
+  .modalCard .row{display:flex;gap:10px;}
+  .modalCard button{
+    flex:1;
+    border:none;
+    border-radius:12px;
+    padding:12px 0;
+    font-size:15px;
+    font-weight:700;
+  }
+  .btnPrimary{background:linear-gradient(135deg,var(--accent),#5a3fd6);color:#fff;}
+  .btnGhost{background:var(--card2);color:var(--text);}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🎯 10K Hours</h1>
+    <select id="skillPicker" class="skillPicker"></select>
+  </header>
+
+  <div class="card progressWrap">
+    <div class="bigNum" id="pctText">0<small>%</small></div>
+    <div class="barOuter"><div class="barInner" id="barInner" style="width:0%"></div></div>
+    <div class="barLabels">
+      <span id="hoursDone">0 hrs</span>
+      <span id="hoursLeft">10,000 hrs left</span>
+    </div>
+    <div class="statsRow">
+      <div class="statBox"><div class="val" id="statTotal">0</div><div class="lbl">Total Hours</div></div>
+      <div class="statBox"><div class="val" id="statAvg">0</div><div class="lbl">Avg / Day</div></div>
+      <div class="statBox"><div class="val" id="statEta">--</div><div class="lbl">Years Left*</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="streakRow">
+      <div class="flame">🔥</div>
+      <div>
+        <div class="streakNum" id="streakNum">0</div>
+        <div class="streakLbl">day streak (1hr+/day)</div>
+      </div>
+    </div>
+    <div class="calendar" id="calendar"></div>
+    <div class="calLegend">
+      Less
+      <div class="legendBox" style="background:var(--card2)"></div>
+      <div class="legendBox l1" style="background:rgba(0,224,164,0.25)"></div>
+      <div class="legendBox l2" style="background:rgba(0,224,164,0.5)"></div>
+      <div class="legendBox l3" style="background:rgba(0,224,164,0.8)"></div>
+      <div class="legendBox l4" style="background:#00e0a4"></div>
+      More
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sectionTitle">Log Today's Practice</div>
+    <div class="logForm">
+      <input type="number" id="hourInput" placeholder="Hours" step="0.25" min="0">
+      <button id="logBtn">Add</button>
+    </div>
+    <div class="quickAdd">
+      <button data-h="0.5">+0.5h</button>
+      <button data-h="1">+1h</button>
+      <button data-h="2">+2h</button>
+      <button data-h="3">+3h</button>
+    </div>
+    <div class="todayNote" id="todayNote">No practice logged today yet</div>
+  </div>
+
+  <div class="card">
+    <div class="sectionTitle">History</div>
+    <div class="history" id="history"></div>
+  </div>
+</div>
+
+<div class="fab">
+  <button id="newSkillBtn" class="btnPrimary" style="width:100%;border:none;border-radius:14px;padding:13px 0;color:#fff;font-weight:700;font-size:15px;">+ New Skill</button>
+</div>
+
+<div class="modalBg" id="modalBg">
+  <div class="modalCard">
+    <h3>Create a new skill</h3>
+    <input type="text" id="newSkillName" placeholder="e.g. Guitar, Coding, Chess">
+    <div class="row">
+      <button class="btnGhost" id="cancelModal">Cancel</button>
+      <button class="btnPrimary" id="confirmModal">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = 'tenk_tracker_v1';
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {
+    skills: {
+      "My Skill": { logs: {} } // logs: { "YYYY-MM-DD": hours }
+    },
+    activeSkill: "My Skill"
+  };
+}
+function saveData(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+let data = loadData();
+
+function todayStr(d = new Date()){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function getActive(){
+  return data.skills[data.activeSkill];
+}
+
+function renderSkillPicker(){
+  const sel = document.getElementById('skillPicker');
+  sel.innerHTML = '';
+  Object.keys(data.skills).forEach(name=>{
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    if(name === data.activeSkill) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function computeStats(skill){
+  const logs = skill.logs;
+  const dates = Object.keys(logs).sort();
+  let total = 0;
+  dates.forEach(d=> total += logs[d]);
+  const numDays = dates.length || 1;
+  const avg = total / numDays;
+
+  // streak: consecutive days ending today or yesterday with >=1hr
+  let streak = 0;
+  let cursor = new Date();
+  while(true){
+    const ds = todayStr(cursor);
+    if(logs[ds] && logs[ds] >= 1){
+      streak++;
+      cursor.setDate(cursor.getDate()-1);
+    } else if(ds === todayStr()){
+      // today not done yet, check yesterday to keep streak alive display-wise
+      cursor.setDate(cursor.getDate()-1);
+      continue;
+    } else {
+      break;
+    }
+  }
+
+  return {total, avg, streak, numDays: dates.length};
+}
+
+function render(){
+  renderSkillPicker();
+  const skill = getActive();
+  const stats = computeStats(skill);
+  const GOAL = 10000;
+  const pct = Math.min(100, (stats.total / GOAL) * 100);
+
+  document.getElementById('pctText').innerHTML = pct.toFixed(1) + '<small>%</small>';
+  document.getElementById('barInner').style.width = pct + '%';
+  document.getElementById('hoursDone').textContent = Math.round(stats.total*10)/10 + ' hrs';
+  document.getElementById('hoursLeft').textContent = Math.max(0, Math.round((GOAL-stats.total)*10)/10) + ' hrs left';
+  document.getElementById('statTotal').textContent = Math.round(stats.total*10)/10;
+  document.getElementById('statAvg').textContent = stats.avg.toFixed(1);
+
+  const remaining = Math.max(0, GOAL - stats.total);
+  const dailyRate = stats.avg > 0 ? stats.avg : 1;
+  const yearsLeft = (remaining / dailyRate) / 365;
+  document.getElementById('statEta').textContent = stats.total > 0 && dailyRate > 0 ? yearsLeft.toFixed(1) : '--';
+
+  document.getElementById('streakNum').textContent = stats.streak;
+
+  const todayH = skill.logs[todayStr()] || 0;
+  const noteEl = document.getElementById('todayNote');
+  if(todayH >= 1){
+    noteEl.textContent = `✅ ${todayH}h logged today — goal met!`;
+    noteEl.className = 'todayNote done';
+  } else if(todayH > 0){
+    noteEl.textContent = `${todayH}h logged today — ${(1-todayH).toFixed(2)}h more to hit daily goal`;
+    noteEl.className = 'todayNote';
+  } else {
+    noteEl.textContent = 'No practice logged today yet';
+    noteEl.className = 'todayNote';
+  }
+
+  renderCalendar(skill);
+  renderHistory(skill);
+}
+
+function renderCalendar(skill){
+  const cal = document.getElementById('calendar');
+  cal.innerHTML = '';
+  const days = 70; // ~10 weeks
+  const today = new Date();
+  const cells = [];
+  for(let i = days-1; i >= 0; i--){
+    const d = new Date();
+    d.setDate(today.getDate() - i);
+    const ds = todayStr(d);
+    const h = skill.logs[ds] || 0;
+    let cls = 'dayCell';
+    if(h === 0) cls += '';
+    else if(h < 1) cls += ' l1';
+    else if(h < 2) cls += ' l2';
+    else if(h < 4) cls += ' l3';
+    else cls += ' l4';
+    cells.push({cls, ds, h});
+  }
+  cells.forEach(c=>{
+    const div = document.createElement('div');
+    div.className = c.cls;
+    div.title = `${c.ds}: ${c.h}h`;
+    cal.appendChild(div);
+  });
+}
+
+function renderHistory(skill){
+  const hist = document.getElementById('history');
+  hist.innerHTML = '';
+  const dates = Object.keys(skill.logs).sort().reverse();
+  if(dates.length === 0){
+    hist.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:10px 0;">No entries yet</div>';
+    return;
+  }
+  dates.slice(0,60).forEach(ds=>{
+    const row = document.createElement('div');
+    row.className = 'histRow';
+    row.innerHTML = `<span class="d">${ds}</span><span class="h">${skill.logs[ds]}h</span><button class="delBtn" data-del="${ds}">✕</button>`;
+    hist.appendChild(row);
+  });
+  hist.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick = ()=>{
+      delete skill.logs[btn.dataset.del];
+      saveData();
+      render();
+    };
+  });
+}
+
+function addHours(h){
+  if(!h || h <= 0) return;
+  const skill = getActive();
+  const ds = todayStr();
+  skill.logs[ds] = (skill.logs[ds] || 0) + Number(h);
+  skill.logs[ds] = Math.round(skill.logs[ds]*100)/100;
+  saveData();
+  render();
+}
+
+document.getElementById('logBtn').onclick = ()=>{
+  const input = document.getElementById('hourInput');
+  const v = parseFloat(input.value);
+  if(v > 0){ addHours(v); input.value=''; }
+};
+document.querySelectorAll('.quickAdd button').forEach(btn=>{
+  btn.onclick = ()=> addHours(parseFloat(btn.dataset.h));
+});
+document.getElementById('skillPicker').onchange = (e)=>{
+  data.activeSkill = e.target.value;
+  saveData();
+  render();
+};
+document.getElementById('newSkillBtn').onclick = ()=>{
+  document.getElementById('modalBg').classList.add('show');
+};
+document.getElementById('cancelModal').onclick = ()=>{
+  document.getElementById('modalBg').classList.remove('show');
+};
+document.getElementById('confirmModal').onclick = ()=>{
+  const name = document.getElementById('newSkillName').value.trim();
+  if(name && !data.skills[name]){
+    data.skills[name] = { logs: {} };
+    data.activeSkill = name;
+    saveData();
+    document.getElementById('newSkillName').value = '';
+    document.getElementById('modalBg').classList.remove('show');
+    render();
+  }
+};
+
+render();
+
+// Register service worker for offline/installable support
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
